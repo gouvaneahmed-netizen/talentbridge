@@ -335,37 +335,48 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate local state & optionally sync with Live Supabase Cloud when configured
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<LocalPersistedState>;
-        setState((prev) => ({
-          ...prev,
-          ...parsed,
-          domains: parsed.domains?.length ? parsed.domains : INITIAL_DOMAINS,
-          companies: parsed.companies?.length ? parsed.companies : INITIAL_COMPANIES,
-          publications: parsed.publications?.length
-            ? parsed.publications
-            : INITIAL_PUBLICATIONS,
-          passwordHashesByEmail: parsed.passwordHashesByEmail ?? {},
-        }));
+    let mounted = true;
+
+    queueMicrotask(() => {
+      if (!mounted) return;
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<LocalPersistedState>;
+          setState((prev) => ({
+            ...prev,
+            ...parsed,
+            domains: parsed.domains?.length ? parsed.domains : INITIAL_DOMAINS,
+            companies: parsed.companies?.length ? parsed.companies : INITIAL_COMPANIES,
+            publications: parsed.publications?.length
+              ? parsed.publications
+              : INITIAL_PUBLICATIONS,
+            passwordHashesByEmail: parsed.passwordHashesByEmail ?? {},
+          }));
+        }
+      } catch {
+        // Ignore malformed local storage
       }
-    } catch {
-      // Ignore malformed local storage
-    }
+      if (!isLiveSupabase) {
+        setIsHydrated(true);
+      }
+    });
 
     if (!isLiveSupabase) {
-      setIsHydrated(true);
-      return;
+      return () => {
+        mounted = false;
+      };
     }
 
     const supabase = createClient();
     if (!supabase) {
-      setIsHydrated(true);
-      return;
+      queueMicrotask(() => {
+        if (mounted) setIsHydrated(true);
+      });
+      return () => {
+        mounted = false;
+      };
     }
-
-    let mounted = true;
 
     const loadFromSupabase = async (sessionUserId?: string) => {
       try {
@@ -438,7 +449,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
             });
           }
           if (sessionUserId !== undefined) {
-            next.activeUserId = sessionUserId || null;
+            // Preserve local demo session (`usr-*`) when there is no active Supabase session
+            next.activeUserId =
+              sessionUserId ||
+              (prev.activeUserId?.startsWith("usr-") ? prev.activeUserId : null);
           }
           return next;
         });
@@ -669,9 +683,17 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (verifyingCredentialsRef.current) return;
       if (session?.user?.id) {
+        if (typeof document !== "undefined") {
+          document.cookie = "tb_demo_role=; path=/; max-age=0; SameSite=Lax";
+        }
         loadFromSupabase(session.user.id);
       } else {
-        setState((prev) => ({ ...prev, activeUserId: null }));
+        setState((prev) => ({
+          ...prev,
+          activeUserId: prev.activeUserId?.startsWith("usr-")
+            ? prev.activeUserId
+            : null,
+        }));
       }
     });
 
@@ -681,14 +703,17 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isLiveSupabase]);
 
-  // Persist local mirror whenever state changes
+  // Debounce localStorage persistence so state updates never block mobile main-thread taps
   useEffect(() => {
     if (!isHydrated) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Storage quota safeguard
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Storage quota safeguard
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [state, isHydrated]);
 
   const currentUser = useMemo(
@@ -1000,6 +1025,9 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           : role === "company"
             ? "usr-comp-1"
             : "usr-admin-1";
+      if (typeof document !== "undefined") {
+        document.cookie = `tb_demo_role=${role}; path=/; max-age=86400; SameSite=Lax`;
+      }
       setState((prev) => ({ ...prev, activeUserId: targetId }));
       const targetUser = state.users.find((u) => u.id === targetId);
       showToast(`Session démo ouverte : ${targetUser?.full_name ?? role}`);
@@ -1274,6 +1302,9 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    if (typeof document !== "undefined") {
+      document.cookie = "tb_demo_role=; path=/; max-age=0; SameSite=Lax";
+    }
     if (isLiveSupabase) {
       const supabase = createClient();
       await supabase?.auth.signOut();

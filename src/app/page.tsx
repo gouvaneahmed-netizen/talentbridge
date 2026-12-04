@@ -88,8 +88,12 @@ export default function PublicLandingPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={HERO_MIST_IMAGE}
+            srcSet="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=640&q=72 640w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1280&q=78 1280w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1800&q=80 1800w"
+            sizes="100vw"
+            decoding="async"
+            fetchPriority="high"
             alt=""
-            className="h-full w-full object-cover opacity-85 dark:opacity-75 scale-105 mix-blend-multiply dark:mix-blend-luminosity"
+            className="h-full w-full object-cover opacity-85 dark:opacity-75 lg:scale-105 lg:mix-blend-multiply lg:dark:mix-blend-luminosity"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#DFF6F2]/80 via-[#DFF6F2]/28 to-transparent dark:from-[#051926]/85 dark:via-[#051926]/35 dark:to-[#051926]/25" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#DFF6F2]/72 via-[#DFF6F2]/24 to-transparent dark:from-[#051926]/80 dark:via-[#051926]/30 to-transparent" />
@@ -372,6 +376,10 @@ export default function PublicLandingPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={LIQUID_GLASS_BACKDROP_1}
+                    srcSet="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=78 1200w"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    loading="lazy"
+                    decoding="async"
                     alt=""
                     className="h-full w-full object-cover opacity-75 dark:opacity-65"
                   />
@@ -440,6 +448,10 @@ export default function PublicLandingPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={LIQUID_GLASS_BACKDROP_2}
+                    srcSet="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=78 1200w"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    loading="lazy"
+                    decoding="async"
                     alt=""
                     className="h-full w-full object-cover opacity-75 dark:opacity-65"
                   />

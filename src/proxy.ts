@@ -45,13 +45,14 @@ export async function proxy(request: NextRequest) {
   const user = session?.user ?? null;
 
   const pathname = request.nextUrl.pathname;
+  const hasDemoSession = Boolean(request.cookies.get("tb_demo_role")?.value);
   const isProtected =
     pathname.startsWith("/feed") ||
     pathname.startsWith("/candidate") ||
     pathname.startsWith("/company") ||
     pathname.startsWith("/admin");
 
-  if (isProtected && !user) {
+  if (isProtected && !user && !hasDemoSession) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);

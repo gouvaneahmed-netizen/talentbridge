@@ -52,9 +52,9 @@ export function BloomFieldBackground() {
         }}
       />
 
-      {/* Blob 3: Aqua (#6FD3C9) */}
+      {/* Blob 3: Aqua (#6FD3C9) — desktop/tablet depth layer */}
       <div
-        className="bloom-blob bloom-blob-3"
+        className="bloom-blob bloom-blob-3 hidden md:block"
         style={{
           background: isDark
             ? "radial-gradient(circle, rgba(111,211,201,0.42) 0%, rgba(111,211,201,0.30) 28%, rgba(111,211,201,0.14) 55%, rgba(111,211,201,0) 76%)"
@@ -62,9 +62,9 @@ export function BloomFieldBackground() {
         }}
       />
 
-      {/* Blob 4: Sea Foam (#DFF6F2) */}
+      {/* Blob 4: Sea Foam (#DFF6F2) — desktop/tablet depth layer */}
       <div
-        className="bloom-blob bloom-blob-4"
+        className="bloom-blob bloom-blob-4 hidden md:block"
         style={{
           background: isDark
             ? "radial-gradient(circle, rgba(223,246,242,0.15) 0%, rgba(223,246,242,0.10) 30%, rgba(223,246,242,0) 74%)"
@@ -72,9 +72,9 @@ export function BloomFieldBackground() {
         }}
       />
 
-      {/* Static subtle grain texture layer (painted once, zero per-frame repaints) */}
+      {/* Static subtle grain texture layer (desktop only — avoids full-screen SVG feTurbulence + overlay blend pass on mobile Retina GPUs) */}
       <div
-        className="absolute inset-0 opacity-70"
+        className="hidden lg:block absolute inset-0 opacity-70"
         style={{
           backgroundImage: GRAIN_SVG_LAYER,
           backgroundSize: "120px 120px",

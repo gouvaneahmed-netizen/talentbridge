@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useId } from "react";
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useId,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -15,6 +21,53 @@ import {
   Database,
   Shield,
 } from "lucide-react";
+
+const TOUCH_MOBILE_QUERY = "(pointer: coarse), (max-width: 1023px)";
+
+function subscribeTouchOrMobile(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia(TOUCH_MOBILE_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getTouchOrMobileSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(TOUCH_MOBILE_QUERY).matches;
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
+
+/**
+ * Shared SSR-safe hook detecting mobile / touch viewports so we skip heavy
+ * 6-plane `preserve-3d` GPU buffers and hover-only Framer Motion springs on phones
+ * while keeping the full interactive 3D depth experience on desktop.
+ */
+function useIsTouchOrMobile(): boolean {
+  return useSyncExternalStore(
+    subscribeTouchOrMobile,
+    getTouchOrMobileSnapshot,
+    getServerSnapshot
+  );
+}
+
+function buildResponsiveImageAttrs(src: string): {
+  src: string;
+  srcSet?: string;
+  sizes?: string;
+} {
+  if (!src.includes("images.unsplash.com/")) {
+    return { src };
+  }
+  const base = src.split("?")[0];
+  return {
+    src: `${base}?auto=format&fit=crop&w=800&q=76`,
+    srcSet: `${base}?auto=format&fit=crop&w=480&q=70 480w, ${base}?auto=format&fit=crop&w=960&q=78 960w`,
+    sizes: "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 26vw",
+  };
+}
 
 const THEMES = {
   primary: "from-[#0B3B57] via-[#135C7E] to-[#1E88A8]",
@@ -93,7 +146,7 @@ const VARIANTS = {
   minimal:
     "shadow-md hover:shadow-lg border border-white/15 dark:border-white/10",
   premium:
-    "shadow-[0_18px_48px_rgba(4,20,31,0.28)] hover:shadow-[0_26px_64px_rgba(4,20,31,0.42)] ring-1 ring-white/25 border border-white/20",
+    "shadow-[0_14px_36px_rgba(4,20,31,0.24)] lg:shadow-[0_18px_48px_rgba(4,20,31,0.28)] lg:hover:shadow-[0_26px_64px_rgba(4,20,31,0.42)] ring-1 ring-white/25 border border-white/20",
 } as const;
 
 const GRIDS = {
@@ -117,15 +170,15 @@ const containerVariants = {
     scale: 1,
     transition: {
       staggerChildren: 0.08,
-      delayChildren: 0.12,
-      duration: 0.45,
+      delayChildren: 0.08,
+      duration: 0.4,
       ease: [0.23, 1, 0.32, 1] as const,
     },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 28, rotateX: -12, scale: 0.96 },
+  hidden: { opacity: 0, y: 24, rotateX: -10, scale: 0.97 },
   visible: {
     opacity: 1,
     y: 0,
@@ -133,8 +186,8 @@ const itemVariants = {
     scale: 1,
     transition: {
       type: "spring" as const,
-      stiffness: 110,
-      damping: 14,
+      stiffness: 120,
+      damping: 16,
       mass: 0.7,
     },
   },
@@ -162,6 +215,7 @@ const Card3D = React.forwardRef<HTMLDivElement, Card3DProps>(
     },
     ref
   ) => {
+    const isTouchOrMobile = useIsTouchOrMobile();
     const [mousePos, setMousePos] = useState<MousePos>({ x: 0, y: 0 });
     const [hovered, setHovered] = useState(false);
     const uid = useId();
@@ -174,18 +228,16 @@ const Card3D = React.forwardRef<HTMLDivElement, Card3DProps>(
       () => `pattern-${uid.replace(/:/g, "")}`,
       [uid]
     );
+    const responsiveImg = useMemo(
+      () => (image ? buildResponsiveImageAttrs(image) : null),
+      [image]
+    );
 
     const isInteractive = Boolean(onClick || href) && !disabled && !loading;
 
     const handleMove = useCallback(
       (e: React.MouseEvent<HTMLDivElement>) => {
-        if (disabled) return;
-        if (
-          typeof window !== "undefined" &&
-          window.matchMedia("(pointer: coarse)").matches
-        ) {
-          return;
-        }
+        if (disabled || isTouchOrMobile) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
@@ -194,26 +246,117 @@ const Card3D = React.forwardRef<HTMLDivElement, Card3DProps>(
           y: (y / rect.height - 0.5) * -18,
         });
       },
-      [disabled]
+      [disabled, isTouchOrMobile]
     );
 
     const handleEnter = useCallback(() => {
-      if (disabled) return;
+      if (disabled || isTouchOrMobile) return;
       setHovered(true);
-    }, [disabled]);
+    }, [disabled, isTouchOrMobile]);
 
     const handleLeave = useCallback(() => {
-      if (disabled) return;
+      if (disabled || isTouchOrMobile) return;
       setHovered(false);
       setMousePos({ x: 0, y: 0 });
-    }, [disabled]);
+    }, [disabled, isTouchOrMobile]);
 
     const handleClick = useCallback(() => {
       if (disabled || loading || !onClick) return;
       onClick();
     }, [disabled, loading, onClick]);
 
-    const cardBody = (
+    // Lightweight single-plane mobile card: identical aesthetic + tactile press,
+    // zero `preserve-3d` multi-plane VRAM allocation or idle Framer Motion springs.
+    const cardBody = isTouchOrMobile ? (
+      <div
+        ref={ref}
+        onClick={onClick ? handleClick : undefined}
+        role={onClick && !href ? "button" : "article"}
+        tabIndex={onClick && !href && !disabled ? 0 : undefined}
+        className={cn(
+          "group relative w-full overflow-hidden rounded-2xl transition-transform duration-150 ease-out",
+          SIZES[size],
+          VARIANTS[variant],
+          isInteractive && "cursor-pointer active:scale-[0.985]",
+          disabled && "opacity-50 cursor-not-allowed",
+          loading && "pointer-events-none",
+          className
+        )}
+      >
+        {/* Background Layer */}
+        <div
+          className={cn(
+            "absolute inset-0 rounded-2xl",
+            responsiveImg ? "bg-[#051926]" : `bg-gradient-to-br ${finalGradient}`
+          )}
+        >
+          {responsiveImg && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={responsiveImg.src}
+              srcSet={responsiveImg.srcSet}
+              sizes={responsiveImg.sizes}
+              alt={title}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover opacity-85"
+            />
+          )}
+        </div>
+
+        {/* Contrast Scrim */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none"
+          style={{
+            background: responsiveImg
+              ? "linear-gradient(180deg, rgba(5,25,38,0.22) 0%, rgba(5,25,38,0.52) 48%, rgba(4,16,24,0.92) 100%)"
+              : "linear-gradient(135deg, rgba(4,18,27,0.12) 0%, rgba(4,18,27,0.32) 55%, rgba(4,18,27,0.52) 100%)",
+          }}
+        />
+
+        {/* Foreground Content */}
+        <div className="relative z-10 flex h-full flex-col justify-between p-5 text-white">
+          <div className="flex justify-between items-start gap-3">
+            <div className="flex items-center gap-2.5">
+              {icon && (
+                <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-white/16 border border-white/25 text-white shadow-md">
+                  {icon}
+                </div>
+              )}
+              {badge}
+            </div>
+            <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#DFF6F2]/80" />
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="text-lg font-semibold tracking-tight text-white">
+              {title}
+            </h3>
+            <p className="text-xs text-white/85 leading-relaxed line-clamp-3">
+              {description}
+            </p>
+            {footer && <div className="pt-1">{footer}</div>}
+            {isInteractive && (
+              <div className="flex items-center space-x-2 pt-1 opacity-90">
+                <div className="h-0.5 w-4 bg-[#6FD3C9] rounded-full" />
+                <div className="font-mono text-[11px] uppercase tracking-wider font-medium text-[#DFF6F2]">
+                  {loading ? "Chargement..." : ctaLabel}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Specular Edge Highlight */}
+        <div
+          className="absolute inset-0 rounded-2xl pointer-events-none opacity-75"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.22) 0%, transparent 28%, transparent 72%, rgba(111,211,201,0.14) 100%)",
+          }}
+        />
+      </div>
+    ) : (
       <motion.div
         ref={ref}
         className={cn(
@@ -252,19 +395,22 @@ const Card3D = React.forwardRef<HTMLDivElement, Card3DProps>(
         <motion.div
           className={cn(
             "absolute inset-0 rounded-2xl",
-            image ? "bg-[#051926]" : `bg-gradient-to-br ${finalGradient}`
+            responsiveImg ? "bg-[#051926]" : `bg-gradient-to-br ${finalGradient}`
           )}
           animate={{ scale: hovered ? 1.04 : 1 }}
           transition={{ duration: 0.45 }}
           style={{ transform: "translateZ(-10px)" }}
         >
-          {image && (
+          {responsiveImg && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={image}
+              src={responsiveImg.src}
+              srcSet={responsiveImg.srcSet}
+              sizes={responsiveImg.sizes}
               alt={title}
               className="h-full w-full object-cover opacity-85 transition-transform duration-500"
               loading="lazy"
+              decoding="async"
             />
           )}
         </motion.div>
@@ -330,7 +476,7 @@ const Card3D = React.forwardRef<HTMLDivElement, Card3DProps>(
         <motion.div
           className="absolute inset-0 rounded-2xl pointer-events-none"
           style={{
-            background: image
+            background: responsiveImg
               ? "linear-gradient(180deg, rgba(5,25,38,0.22) 0%, rgba(5,25,38,0.52) 48%, rgba(4,16,24,0.92) 100%)"
               : "linear-gradient(135deg, rgba(4,18,27,0.12) 0%, rgba(4,18,27,0.32) 55%, rgba(4,18,27,0.52) 100%)",
             transform: "translateZ(5px)",
@@ -505,6 +651,7 @@ Card3D.displayName = "Card3D";
 /**
  * Reusable 3D tilt & specular Liquid Glass surface for rich interactive cards
  * (such as PublicationCard) that host internal action buttons/links.
+ * Automatically renders a lightweight flat `<article>` on mobile touch screens.
  */
 interface LiquidCard3DSurfaceProps {
   children: React.ReactNode;
@@ -515,26 +662,35 @@ export function LiquidCard3DSurface({
   children,
   className,
 }: LiquidCard3DSurfaceProps) {
+  const isTouchOrMobile = useIsTouchOrMobile();
   const [mousePos, setMousePos] = useState<MousePos>({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
   const uid = useId();
   const patternId = `surface-pattern-${uid.replace(/:/g, "")}`;
 
-  const handleMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(pointer: coarse)").matches
-    ) {
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setMousePos({
-      x: (x / rect.width - 0.5) * 7,
-      y: (y / rect.height - 0.5) * -7,
-    });
-  }, []);
+  const handleMove = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      if (isTouchOrMobile) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      setMousePos({
+        x: (x / rect.width - 0.5) * 7,
+        y: (y / rect.height - 0.5) * -7,
+      });
+    },
+    [isTouchOrMobile]
+  );
+
+  if (isTouchOrMobile) {
+    return (
+      <article className={cn("relative overflow-hidden", className)}>
+        <div className="relative z-10 flex h-full flex-col justify-between">
+          {children}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <motion.article
@@ -602,8 +758,10 @@ const Card3DList: React.FC<Card3DListProps> = ({
   animated = true,
   staggerDelay = 0.08,
 }) => {
+  const isTouchOrMobile = useIsTouchOrMobile();
   const gridClass = useMemo(() => GRIDS[columns], [columns]);
   const gapClass = useMemo(() => GAPS[gap], [gap]);
+  const shouldAnimate3D = animated && !isTouchOrMobile;
 
   const customVariants = useMemo(
     () => ({
@@ -619,52 +777,39 @@ const Card3DList: React.FC<Card3DListProps> = ({
     [staggerDelay]
   );
 
-  const elements = useMemo(
-    () =>
-      cards.map((card, index) => (
-        <motion.div
-          key={card.id}
-          className="min-w-0"
-          variants={animated ? itemVariants : undefined}
-          custom={index}
-          whileInView={animated ? "visible" : undefined}
-          initial={animated ? "hidden" : undefined}
-          viewport={
-            animated ? { once: true, margin: "-40px", amount: 0.15 } : undefined
-          }
-          style={{ transformStyle: "preserve-3d" }}
-        >
-          <Card3D
-            title={card.title}
-            description={card.description}
-            image={card.image}
-            icon={card.icon}
-            badge={card.badge}
-            footer={card.footer}
-            ctaLabel={card.ctaLabel}
-            href={card.href}
-            theme={card.theme}
-            gradient={card.gradient}
-            onClick={card.onClick}
-            size={size}
-            variant={variant}
-            disabled={card.disabled}
-            loading={card.loading}
-          />
-        </motion.div>
-      )),
-    [cards, size, variant, animated]
-  );
+  if (!shouldAnimate3D) {
+    return (
+      <div className={cn("relative grid w-full", gridClass, gapClass, className)}>
+        {cards.map((card) => (
+          <div key={card.id} className="min-w-0">
+            <Card3D
+              title={card.title}
+              description={card.description}
+              image={card.image}
+              icon={card.icon}
+              badge={card.badge}
+              footer={card.footer}
+              ctaLabel={card.ctaLabel}
+              href={card.href}
+              theme={card.theme}
+              gradient={card.gradient}
+              onClick={card.onClick}
+              size={size}
+              variant={variant}
+              disabled={card.disabled}
+              loading={card.loading}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="relative">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div className="hidden lg:block absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0 opacity-[0.015]">
-          <svg
-            width="100%"
-            height="100%"
-            className="text-foreground"
-          >
+          <svg width="100%" height="100%" className="text-foreground">
             <defs>
               <pattern
                 id="card3d-grid"
@@ -683,49 +828,45 @@ const Card3DList: React.FC<Card3DListProps> = ({
             <rect width="100%" height="100%" fill="url(#card3d-grid)" />
           </svg>
         </div>
-
-        <motion.div
-          className="absolute top-10 right-10 w-64 h-64 opacity-[0.03]"
-          animate={{ rotate: [0, 360], scale: [1, 1.05, 1] }}
-          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-        >
-          <svg viewBox="0 0 200 200" className="w-full h-full text-foreground">
-            <circle
-              cx="100"
-              cy="100"
-              r="80"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-            <circle
-              cx="100"
-              cy="100"
-              r="60"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.5"
-            />
-            <circle
-              cx="100"
-              cy="100"
-              r="40"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.5"
-            />
-          </svg>
-        </motion.div>
       </div>
 
       <motion.div
         className={cn("relative grid w-full", gridClass, gapClass, className)}
-        variants={animated ? customVariants : undefined}
-        initial={animated ? "hidden" : undefined}
-        animate={animated ? "visible" : undefined}
+        variants={customVariants}
+        initial="hidden"
+        animate="visible"
         style={{ perspective: "1500px", transformStyle: "preserve-3d" }}
       >
-        {elements}
+        {cards.map((card, index) => (
+          <motion.div
+            key={card.id}
+            className="min-w-0"
+            variants={itemVariants}
+            custom={index}
+            whileInView="visible"
+            initial="hidden"
+            viewport={{ once: true, margin: "-40px", amount: 0.15 }}
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            <Card3D
+              title={card.title}
+              description={card.description}
+              image={card.image}
+              icon={card.icon}
+              badge={card.badge}
+              footer={card.footer}
+              ctaLabel={card.ctaLabel}
+              href={card.href}
+              theme={card.theme}
+              gradient={card.gradient}
+              onClick={card.onClick}
+              size={size}
+              variant={variant}
+              disabled={card.disabled}
+              loading={card.loading}
+            />
+          </motion.div>
+        ))}
       </motion.div>
     </div>
   );
