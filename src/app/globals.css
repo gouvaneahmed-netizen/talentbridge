@@ -286,79 +286,6 @@ h4 {
   }
 }
 
-/* GPU-composited Bloom Field blobs (transform-only: 0 main-thread repaints, silky 60fps) */
-.bloom-blob {
-  position: absolute;
-  border-radius: 9999px;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  pointer-events: none;
-}
-
-.bloom-blob-1 {
-  width: 95vmax;
-  height: 95vmax;
-  left: 67.81%;
-  top: 46.97%;
-  margin-left: -47.5vmax;
-  margin-top: -47.5vmax;
-  animation: bloomDrift1 19s ease-in-out infinite alternate;
-}
-
-.bloom-blob-2 {
-  width: 117vmax;
-  height: 117vmax;
-  left: 25.84%;
-  top: 70.65%;
-  margin-left: -58.5vmax;
-  margin-top: -58.5vmax;
-  animation: bloomDrift2 23s ease-in-out infinite alternate;
-}
-
-.bloom-blob-3 {
-  width: 143vmax;
-  height: 143vmax;
-  left: 52.26%;
-  top: 11.57%;
-  margin-left: -71.5vmax;
-  margin-top: -71.5vmax;
-  animation: bloomDrift3 26s ease-in-out infinite alternate;
-}
-
-.bloom-blob-4 {
-  width: 165vmax;
-  height: 165vmax;
-  left: 76.25%;
-  top: 82.79%;
-  margin-left: -82.5vmax;
-  margin-top: -82.5vmax;
-  animation: bloomDrift4 29s ease-in-out infinite alternate;
-}
-
-@keyframes bloomDrift1 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4vw, -3vh, 0) scale(1.03); }
-  100% { transform: translate3d(-3vw, 3.5vh, 0) scale(0.98); }
-}
-
-@keyframes bloomDrift2 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-4vw, -3.5vh, 0) scale(1.04); }
-  100% { transform: translate3d(3.5vw, 2.5vh, 0) scale(0.97); }
-}
-
-@keyframes bloomDrift3 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(3vw, 4vh, 0) scale(1.02); }
-  100% { transform: translate3d(-4vw, -2.5vh, 0) scale(0.99); }
-}
-
-@keyframes bloomDrift4 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-3.5vw, 3vh, 0) scale(1.03); }
-  100% { transform: translate3d(3vw, -3vh, 0) scale(0.98); }
-}
-
 /* Mobile GPU optimization: replace multi-card real-time backdrop-filter blur during touch scroll with calibrated frosted surfaces while keeping full blur on sticky navbars */
 @media (max-width: 767px) {
   .tb-card {
@@ -393,20 +320,6 @@ h4 {
     );
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-  }
-
-  .bloom-blob-1 {
-    width: 85vmax;
-    height: 85vmax;
-    margin-left: -42.5vmax;
-    margin-top: -42.5vmax;
-  }
-
-  .bloom-blob-2 {
-    width: 95vmax;
-    height: 95vmax;
-    margin-left: -47.5vmax;
-    margin-top: -47.5vmax;
   }
 }
 
