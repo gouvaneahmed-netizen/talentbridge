@@ -142,6 +142,7 @@ export function NavBar({
 export interface TubelightTabItem<T extends string = string> {
   key: T;
   label: string;
+  href?: string;
   icon?: LucideIcon;
   count?: number;
 }
@@ -156,7 +157,7 @@ export function TubelightTabBar<T extends string>({
 }: {
   items: Array<TubelightTabItem<T>>;
   activeKey: T;
-  onChange: (key: T) => void;
+  onChange?: (key: T) => void;
   layoutId?: string;
   scrollable?: boolean;
   className?: string;
@@ -176,19 +177,14 @@ export function TubelightTabBar<T extends string>({
         const Icon = item.icon;
         const isActive = activeKey === item.key;
 
-        return (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(item.key)}
-            className={cn(
-              "relative shrink-0 cursor-pointer inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-xl sm:rounded-full transition-colors whitespace-nowrap",
-              "text-foreground/75 hover:text-primary",
-              isActive && "bg-primary/14 text-primary font-semibold"
-            )}
-          >
+        const itemClassName = cn(
+          "relative shrink-0 cursor-pointer inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-xl sm:rounded-full transition-colors whitespace-nowrap",
+          "text-foreground/75 hover:text-primary",
+          isActive && "bg-primary/14 text-primary font-semibold"
+        );
+
+        const content = (
+          <>
             {Icon && (
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
@@ -212,8 +208,8 @@ export function TubelightTabBar<T extends string>({
                 initial={false}
                 transition={{
                   type: "spring",
-                  stiffness: 300,
-                  damping: 30,
+                  stiffness: 360,
+                  damping: 32,
                 }}
               >
                 <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-t-full">
@@ -221,6 +217,34 @@ export function TubelightTabBar<T extends string>({
                 </div>
               </motion.div>
             )}
+          </>
+        );
+
+        if (item.href) {
+          return (
+            <Link
+              key={item.key}
+              href={item.href}
+              prefetch={true}
+              role="tab"
+              aria-selected={isActive}
+              className={itemClassName}
+            >
+              {content}
+            </Link>
+          );
+        }
+
+        return (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange?.(item.key)}
+            className={itemClassName}
+          >
+            {content}
           </button>
         );
       })}

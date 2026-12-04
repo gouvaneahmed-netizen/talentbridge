@@ -121,31 +121,31 @@ h4 {
   .liquid-glass {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.68) 0%,
-      rgba(255, 255, 255, 0.42) 100%
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.46) 100%
     );
-    backdrop-filter: blur(24px) saturate(165%);
-    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
     border: 1px solid rgba(15, 23, 42, 0.12);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.9),
       inset 0 -1px 0 rgba(15, 23, 42, 0.05),
-      0 18px 44px rgba(15, 23, 42, 0.1);
+      0 14px 36px rgba(15, 23, 42, 0.09);
   }
 
   .dark .liquid-glass {
     background: linear-gradient(
       145deg,
       rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.03) 100%
+      rgba(255, 255, 255, 0.035) 100%
     );
-    backdrop-filter: blur(24px) saturate(165%);
-    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.28),
       inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-      0 20px 50px rgba(0, 0, 0, 0.55);
+      0 16px 42px rgba(0, 0, 0, 0.5);
   }
 
   /* High-contrast opaque frosted surface for floating dropdowns & popovers (zero text bleed-through) */
@@ -167,13 +167,13 @@ h4 {
 
   .tb-card {
     background-color: var(--bg-surface);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
     box-shadow:
       inset 0 1px 0 var(--glass-specular),
-      0 8px 30px rgba(0, 0, 0, 0.07);
+      0 8px 26px rgba(0, 0, 0, 0.07);
     transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1),
       border-color 250ms ease;
@@ -272,6 +272,79 @@ h4 {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* GPU-composited Bloom Field blobs (transform-only: 0 main-thread repaints, silky 60fps) */
+.bloom-blob {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+}
+
+.bloom-blob-1 {
+  width: 95vmax;
+  height: 95vmax;
+  left: 67.81%;
+  top: 46.97%;
+  margin-left: -47.5vmax;
+  margin-top: -47.5vmax;
+  animation: bloomDrift1 19s ease-in-out infinite alternate;
+}
+
+.bloom-blob-2 {
+  width: 117vmax;
+  height: 117vmax;
+  left: 25.84%;
+  top: 70.65%;
+  margin-left: -58.5vmax;
+  margin-top: -58.5vmax;
+  animation: bloomDrift2 23s ease-in-out infinite alternate;
+}
+
+.bloom-blob-3 {
+  width: 143vmax;
+  height: 143vmax;
+  left: 52.26%;
+  top: 11.57%;
+  margin-left: -71.5vmax;
+  margin-top: -71.5vmax;
+  animation: bloomDrift3 26s ease-in-out infinite alternate;
+}
+
+.bloom-blob-4 {
+  width: 165vmax;
+  height: 165vmax;
+  left: 76.25%;
+  top: 82.79%;
+  margin-left: -82.5vmax;
+  margin-top: -82.5vmax;
+  animation: bloomDrift4 29s ease-in-out infinite alternate;
+}
+
+@keyframes bloomDrift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, -3vh, 0) scale(1.03); }
+  100% { transform: translate3d(-3vw, 3.5vh, 0) scale(0.98); }
+}
+
+@keyframes bloomDrift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-4vw, -3.5vh, 0) scale(1.04); }
+  100% { transform: translate3d(3.5vw, 2.5vh, 0) scale(0.97); }
+}
+
+@keyframes bloomDrift3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3vw, 4vh, 0) scale(1.02); }
+  100% { transform: translate3d(-4vw, -2.5vh, 0) scale(0.99); }
+}
+
+@keyframes bloomDrift4 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-3.5vw, 3vh, 0) scale(1.03); }
+  100% { transform: translate3d(3vw, -3vh, 0) scale(0.98); }
 }
 
 @media (prefers-reduced-motion: reduce) {

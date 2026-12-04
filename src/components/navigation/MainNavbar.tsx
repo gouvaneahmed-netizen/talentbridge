@@ -110,16 +110,19 @@ export function MainNavbar() {
       return [
         {
           key: "/feed",
+          href: "/feed",
           label: "Mon Fil",
           icon: Newspaper,
         },
         {
           key: "/candidate/applications",
+          href: "/candidate/applications",
           label: "Candidatures",
           icon: FileCheck2,
         },
         {
           key: "/candidate/profile",
+          href: "/candidate/profile",
           label: "Profil & CV",
           icon: UserCircle2,
         },
@@ -129,21 +132,25 @@ export function MainNavbar() {
       return [
         {
           key: "/company/dashboard",
+          href: "/company/dashboard",
           label: "Tableau de bord",
           icon: LayoutDashboard,
         },
         {
           key: "/company/profile",
+          href: "/company/profile",
           label: "Page & Enjeux",
           icon: Building2,
         },
         {
           key: "/company/publications/new",
+          href: "/company/publications/new",
           label: "Publier",
           icon: PlusCircle,
         },
         {
           key: "/company/applications",
+          href: "/company/applications",
           label: "Candidatures",
           icon: FileCheck2,
         },
@@ -152,6 +159,7 @@ export function MainNavbar() {
     return [
       {
         key: "/admin/dashboard",
+        href: "/admin/dashboard",
         label: "Supervision",
         icon: ShieldCheck,
       },
@@ -461,7 +469,6 @@ export function MainNavbar() {
                   scrollable
                   layoutId="workspace-subnav-lamp"
                   activeKey={activeWorkspaceKey}
-                  onChange={(targetUrl) => router.push(targetUrl)}
                   items={workspaceItems}
                 />
               </div>

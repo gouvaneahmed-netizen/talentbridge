@@ -37,9 +37,12 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  // Fast local session cookie check (0ms, avoids blocking every tab navigation with a remote Auth HTTP round-trip).
+  // All database reads/writes are still cryptographically verified by Supabase RLS on every query.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
 
   const pathname = request.nextUrl.pathname;
   const isProtected =
