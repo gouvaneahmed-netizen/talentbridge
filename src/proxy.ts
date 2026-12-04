@@ -1,0 +1,73 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const configured = Boolean(
+    supabaseUrl &&
+      supabaseAnonKey &&
+      supabaseUrl.startsWith("https://") &&
+      supabaseAnonKey.length > 20
+  );
+
+  // When live Supabase credentials are configured, enforce server-side session refresh & route protection
+  if (!configured) {
+    return response;
+  }
+
+  const supabase = createServerClient(supabaseUrl!, supabaseAnonKey!, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options)
+        );
+      },
+    },
+  });
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const pathname = request.nextUrl.pathname;
+  const isProtected =
+    pathname.startsWith("/feed") ||
+    pathname.startsWith("/candidate") ||
+    pathname.startsWith("/company") ||
+    pathname.startsWith("/admin");
+
+  if (isProtected && !user) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if ((pathname === "/login" || pathname === "/signup") && user) {
+    return NextResponse.redirect(new URL("/feed", request.url));
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/feed/:path*",
+    "/candidate/:path*",
+    "/company/:path*",
+    "/admin/:path*",
+    "/login",
+    "/signup",
+  ],
+};

@@ -1,0 +1,242 @@
+[
+  {
+    "device": "iPhone-SE",
+    "route": "/",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/domains",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/offers",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/activities",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/companies",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/login",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/signup",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-SE",
+    "route": "/feed",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/domains",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/offers",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/activities",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/companies",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/login",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/signup",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPhone-16",
+    "route": "/feed",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/domains",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/offers",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/activities",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/companies",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/login",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/signup",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Pixel-7",
+    "route": "/feed",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/domains",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/offers",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/activities",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/companies",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/login",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/signup",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "iPad-Mini",
+    "route": "/feed",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/domains",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/offers",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/activities",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/companies",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/login",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/signup",
+    "ok": true,
+    "issues": []
+  },
+  {
+    "device": "Desktop",
+    "route": "/feed",
+    "ok": true,
+    "issues": []
+  }
+]
