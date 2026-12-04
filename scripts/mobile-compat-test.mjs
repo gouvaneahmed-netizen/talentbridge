@@ -20,6 +20,8 @@ const DEVICES = [
   { name: "iPhone-16", width: 393, height: 852, mobile: true, dpr: 3 },
   { name: "Pixel-7", width: 412, height: 915, mobile: true, dpr: 2.6 },
   { name: "iPad-Mini", width: 768, height: 1024, mobile: true, dpr: 2 },
+  { name: "Laptop-1024", width: 1024, height: 600, mobile: false, dpr: 1 },
+  { name: "Laptop-1280", width: 1280, height: 650, mobile: false, dpr: 1 },
   { name: "Desktop", width: 1440, height: 900, mobile: false, dpr: 1 },
 ];
 

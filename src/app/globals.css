@@ -70,6 +70,19 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Proportionally tune root rem scale on standard laptop viewports (e.g. 1366x768 or 1080p @ 125-150% DPI) so the full layout fits comfortably at 100% browser zoom without needing Ctrl + - */
+@media (min-width: 1024px) and (max-width: 1380px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1381px) and (max-width: 1536px) {
+  html {
+    font-size: 15px;
+  }
+}
+
 body {
   max-width: 100%;
   overflow-x: clip;

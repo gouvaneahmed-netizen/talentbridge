@@ -212,17 +212,17 @@ export function MainNavbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full max-w-full border-b border-border/60 bg-background/82 backdrop-blur-xl">
-        <div className="mx-auto max-w-7xl px-2.5 sm:px-6 lg:px-8 h-[60px] sm:h-[72px] flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
+        <div className="mx-auto max-w-7xl px-2.5 sm:px-5 lg:px-6 xl:px-8 h-[60px] sm:h-[64px] flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0">
           {/* 1. Brand Logo */}
-          <Link href="/" className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0 group">
-            <div className="liquid-glass flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full text-primary group-hover:scale-105 transition-transform duration-200">
-              <Orbit className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0 group">
+            <div className="liquid-glass flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-primary group-hover:scale-105 transition-transform duration-200">
+              <Orbit className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
-              <span className="font-mono text-[10.5px] min-[390px]:text-xs sm:text-sm font-semibold tracking-[0.03em] min-[390px]:tracking-[0.08em] sm:tracking-[0.15em] uppercase text-foreground leading-none whitespace-nowrap">
+              <span className="font-mono text-[10.5px] min-[390px]:text-xs sm:text-[13px] font-semibold tracking-[0.03em] min-[390px]:tracking-[0.08em] sm:tracking-[0.14em] uppercase text-foreground leading-none whitespace-nowrap">
                 TALENTBRIDGE
               </span>
-              <span className="hidden xl:inline font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
+              <span className="hidden 2xl:inline font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground mt-1">
                 Études · Industrie
               </span>
             </div>
@@ -413,17 +413,17 @@ export function MainNavbar() {
             <ThemeToggle />
 
             {!currentUser ? (
-              <div className="inline-flex items-center rounded-[10px] overflow-hidden border border-border shadow-sm">
+              <div className="inline-flex items-center rounded-[10px] overflow-hidden border border-border shadow-sm shrink-0">
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1 bg-primary hover:bg-[var(--color-primary-hover)] text-primary-foreground text-[11px] sm:text-xs font-semibold px-2 min-[375px]:px-2.5 sm:px-3.5 py-1.5 sm:py-2 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 bg-primary hover:bg-[var(--color-primary-hover)] text-primary-foreground text-[11px] sm:text-xs font-semibold px-2 min-[375px]:px-2.5 sm:px-3 py-1.5 sm:py-2 transition-colors whitespace-nowrap"
                 >
                   <span>S&apos;inscrire</span>
-                  <ChevronRight className="h-3.5 w-3.5 hidden sm:inline" />
+                  <ChevronRight className="h-3.5 w-3.5 hidden xl:inline" />
                 </Link>
                 <Link
                   href="/login"
-                  className="bg-subtle hover:bg-primary/10 text-foreground text-[11px] sm:text-xs font-medium sm:font-mono sm:uppercase sm:tracking-wider px-2 min-[375px]:px-2.5 sm:px-3 py-1.5 sm:py-2 transition-colors border-l border-border whitespace-nowrap"
+                  className="bg-subtle hover:bg-primary/10 text-foreground text-[11px] sm:text-xs font-medium sm:font-mono sm:uppercase sm:tracking-wide px-2 min-[375px]:px-2.5 sm:px-2.5 py-1.5 sm:py-2 transition-colors border-l border-border whitespace-nowrap"
                 >
                   Connexion
                 </Link>

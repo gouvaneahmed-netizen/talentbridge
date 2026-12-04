@@ -53,13 +53,14 @@ export function NavBar({
                 key={item.name}
                 href={item.url}
                 className={cn(
-                  "relative cursor-pointer inline-flex items-center gap-1.5 text-xs xl:text-sm font-medium px-3 xl:px-4 py-2 rounded-full transition-colors whitespace-nowrap",
+                  "relative cursor-pointer inline-flex items-center gap-1.5 text-xs xl:text-[13px] font-medium px-2.5 xl:px-3 py-1.5 rounded-full transition-colors whitespace-nowrap",
                   "text-foreground/80 hover:text-primary",
                   isActive && "bg-primary/14 text-primary font-semibold"
                 )}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{item.name}</span>
+                <span className="xl:hidden">{item.shortName ?? item.name}</span>
+                <span className="hidden xl:inline">{item.name}</span>
                 {isActive && (
                   <motion.div
                     layoutId={layoutId}

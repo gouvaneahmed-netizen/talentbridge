@@ -80,7 +80,7 @@ export default function PublicLandingPage() {
       {/* =====================================================================
           1. ATMOSPHERIC MONOCHROME HERO (Mosa-inspired Horizon + Split CTAs)
       ===================================================================== */}
-      <section className="relative isolate min-h-[430px] sm:min-h-[580px] flex items-end border-b border-border overflow-hidden">
+      <section className="relative isolate min-h-[390px] sm:min-h-[450px] lg:min-h-[470px] xl:min-h-[510px] flex items-end border-b border-border overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute inset-0 z-0"
@@ -95,7 +95,7 @@ export default function PublicLandingPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#DFF6F2]/72 via-[#DFF6F2]/24 to-transparent dark:from-[#051926]/80 dark:via-[#051926]/30 to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-24 sm:pb-20">
+        <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-16 sm:pb-16 lg:pt-14 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -103,7 +103,7 @@ export default function PublicLandingPage() {
               transition={{ duration: 0.45 }}
               className="lg:col-span-7 min-w-0"
             >
-              <h1 className="text-[1.85rem] sm:text-5xl lg:text-[3.75rem] font-semibold tracking-tight leading-[1.08] text-[#09090B] dark:text-[#FFFFFF]">
+              <h1 className="text-[1.85rem] sm:text-4xl lg:text-[3rem] xl:text-[3.4rem] font-semibold tracking-tight leading-[1.08] text-[#09090B] dark:text-[#FFFFFF]">
                 La passerelle complète entre études et industrie.
               </h1>
 
